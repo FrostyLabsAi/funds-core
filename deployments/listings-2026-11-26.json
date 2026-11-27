@@ -1,0 +1,31 @@
+{
+	"chainlinkStocks": [],
+	"verantaStocks": [
+		{ "symbol": "WDCc", "token": "0xb2000000000000000000008fde21a1F5c69FeC0b", "pair": 130, "referencePrice": 27675074000 },
+		{ "symbol": "UBERc", "token": "0xb200000000000000000000cAE20cb1446462e24c", "pair": 179, "referencePrice": 6677004000 },
+		{ "symbol": "ADBEc", "token": "0xB20000000000000000000034533Ed3961f222Cd4", "pair": 149, "referencePrice": 23379833000 },
+		{ "symbol": "NOWc", "token": "0xB20000000000000000000082Cd2C7801305808Df", "pair": 131, "referencePrice": 9242506000 },
+		{ "symbol": "CRWVc", "token": "0xB200000000000000000000F111184A74720787E6", "pair": 113, "referencePrice": 4355021000 },
+		{ "symbol": "PDDc", "token": "0xB200000000000000000000c8A7223510467D8563", "pair": 164, "referencePrice": 8753027000 }
+	],
+	"perpMarkets": [],
+	"poolPriced": [
+		{ "symbol": "MCDc", "token": "0xb200000000000000000000d2f4cf2f7DEBB244BB", "pool": "0x743f16ee460ab7401321e7f35c3fd187eff7d711" }
+	],
+	"b20PoolStocks": [
+		{ "symbol": "KOc", "token": "0xb200000000000000000000ffef181DB6dC5ed6A3", "pool": "0x59c7a81e752fca11b89e29fa98e56a6f2ead5fb3" },
+		{ "symbol": "AAOIc", "token": "0xb200000000000000000000cf36D05963A3E2205c", "pool": "0xfb35d41801893197b5a4d477d0bf6737d2ad6106" },
+		{ "symbol": "GMEc", "token": "0xb2000000000000000000007790ed6E48e06eD935", "pool": "0xe1199a8b3cc490e2538adbd24c4853f78cbcaa07" },
+		{ "symbol": "SNOWc", "token": "0xB2000000000000000000004AcDC9A922FCfBCc7f", "pool": "0x20812d6c78d972eea8df85319ec721db1e67b31f" },
+		{ "symbol": "BRK.Bc", "token": "0xb20000000000000000000024170488e788CBbCb4", "pool": "0xbc5682de77d729397739982a577b7963ef2f6556" },
+		{ "symbol": "SKHYc", "token": "0xb200000000000000000000187f7071D6E321a7d2", "pool": "0xebc746a47ebb274de1dbdc9a465e6c5c2301c5da" },
+		{ "symbol": "NIOc", "token": "0xb2000000000000000000002D2B5dc53c61f1bA06", "pool": "0x484cc2ca594ced3fe38362fe950c60ce66f53f6d" },
+		{ "symbol": "NOKc", "token": "0xB2000000000000000000005ac674f707E357409c", "pool": "0xc541eac49f32d46c1e2f88952f22215ef0f2db71" },
+		{ "symbol": "HSAIc", "token": "0xb200000000000000000000f3049F4aa834b23b64", "pool": "0xdc8d2c31de17bf4df00c05e4e132bcea22f24c3b" },
+		{ "symbol": "LIc", "token": "0xb200000000000000000000D61eFD9F54A23ef9eB", "pool": "0xd71b2d9cb3532477df77ae26e780963cce784a0c" },
+		{ "symbol": "NVOc", "token": "0xb2000000000000000000008D5328e9208773dC58", "pool": "0xc1ba39d668f14eee2462ca5877402e4a7c4d1f34" },
+		{ "symbol": "SAPc", "token": "0xb200000000000000000000da6F64c306234127E0", "pool": "0x21313a06b7f8ed38d8bc1fb8be2fbd847634a6ec" },
+		{ "symbol": "BUDc", "token": "0xB200000000000000000000c36ce081Dd09e86cA2", "pool": "0x5ee52963d3d33196a47fad722abb897e0fa395d9" },
+		{ "symbol": "SONYc", "token": "0xb200000000000000000000a26326a922FFA87f6C", "pool": "0x26dd2ac81ea9a212afc84848893edc21c5a76fdc" }
+	]
+}

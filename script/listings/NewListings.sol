@@ -2,11 +2,16 @@
 pragma solidity 0.8.24;
 
 import {SafeCast} from '@openzeppelin/contracts/utils/math/SafeCast.sol';
+import {IERC20Metadata} from '@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol';
+import {IValueInterpreter} from '../../src/interfaces/IValueInterpreter.sol';
+import {IConcentratedPool, ISlipstreamPool} from '../../src/interfaces/external/IConcentratedPool.sol';
+import {ISlipstreamPoolFactory} from '../../src/interfaces/external/IPoolFactories.sol';
 import {IValueInterpreterAdmin} from '../../src/interfaces/IValueInterpreterAdmin.sol';
 import {AggregatorV3Interface} from '../../src/interfaces/AggregatorV3Interface.sol';
 import {IB20Multiplier} from '../../src/interfaces/external/IB20Multiplier.sol';
 import {VerantaPriceAdapter} from '../../src/pricing/VerantaPriceAdapter.sol';
 import {B20VerantaPriceAdapter} from '../../src/pricing/B20VerantaPriceAdapter.sol';
+import {B20PoolPriceAdapter} from '../../src/pricing/B20PoolPriceAdapter.sol';
 import {PriceMarker} from '../../src/pricing/PriceMarker.sol';
 import {Release} from '../release/Release.sol';
 
@@ -27,10 +32,22 @@ library NewListings {
 	uint32 internal constant MARKER_PUSH_AGE = 600;
 	/// @dev The answer band of a newly listed stock: a third to three times its price at listing.
 	int256 internal constant BAND = 3;
+	/// @dev A Coinbase stock on its own pool's price: the registrar's HEARTBEAT for a pool price, which is stamped at the read.
+	uint32 internal constant POOL_HEARTBEAT = 1 hours;
+	/// @dev The price history such a pool must have reserved before it is listed. A pool writes at most one observation
+	///      a second, so over 1,800 slots can't be churned inside B20PoolPriceAdapter's 30-minute window; the registrar's
+	///      450 can (7.5 minutes). Anyone may grow a pool's history (increaseObservationCardinalityNext, about 22k gas a
+	///      slot): `.ops-scratch/list-new-assets.sh history` sends those as plain transactions, because a forge script
+	///      loads every grown slot from the RPC first (five minutes for 1,100 slots, measured 2026-11-26).
+	uint16 internal constant B20_HISTORY_SLOTS = 2000;
 
 	error PricedAnotherWay(address asset, address aggregator);
 	error NoPrice(address asset);
 	error PairAlreadyMapped(uint256 pairIndex, address asset);
+	error UnknownVenue(address factory);
+	error NotCanonicalPool(address pool);
+	error QuoteNotAllowed(address quote);
+	error PoolReadFailed(address pool);
 
 	/// @notice A Coinbase stock on its own Chainlink feed, with an answer band around the feed's current answer.
 	function chainlinkStock(Release.Deployed memory d, address token, address feed) internal returns (bool listed) {
@@ -95,6 +112,46 @@ library NewListings {
 		if (d.registrar.poolPricedAdapter(token) != aggregator) revert PricedAnotherWay(token, aggregator);
 	}
 
+	/// @notice The age of a pool's oldest observation and the slots it has reserved (B20PoolPriceAdapter.historySeconds).
+	function history(address pool) internal view returns (uint256 age, uint16 slots) {
+		(uint16 index, uint16 cardinality, uint16 next) = _ring(pool);
+		(uint32 oldest,,, bool initialized) = IConcentratedPool(pool).observations((uint256(index) + 1) % cardinality);
+		if (!initialized) (oldest,,,) = IConcentratedPool(pool).observations(0);
+		return (block.timestamp - oldest, next);
+	}
+
+	/// @notice A Coinbase stock with no Chainlink feed and no Veranta market, on its own Aero or Slipstream pool's
+	///         30-minute price with no liquidity rule (founder 2026-11-26; B20PoolPriceAdapter says what that gives up).
+	///         The pool must be a known factory's own, against an approved quote token, with B20_HISTORY_SLOTS of history
+	///         reserved and the window covered: until then the stock waits and nothing is sent for it.
+	/// @return listed whether this run lists it; `price` is the adapter's answer (18 decimals), 0 while it waits.
+	function b20PoolStock(Release.Deployed memory d, address token, address pool, string memory symbol)
+		internal
+		returns (bool listed, uint256 price)
+	{
+		(address aggregator,,,) = d.valueInterpreter.getAssetInfo(token);
+		if (aggregator == address(0)) {
+			_checkPool(d, token, pool);
+			(uint256 age, uint16 slots) = history(pool);
+			if (slots < B20_HISTORY_SLOTS || age < 30 minutes) return (false, 0);
+			B20PoolPriceAdapter adapter = new B20PoolPriceAdapter(
+				IValueInterpreter(address(d.valueInterpreter)),
+				pool,
+				token,
+				IERC20Metadata(token).decimals(),
+				string.concat(symbol, ' / USD (pool)')
+			);
+			_execute(d, abi.encodeCall(IValueInterpreterAdmin.addPrimitive, (token, address(adapter), POOL_HEARTBEAT)));
+			aggregator = address(adapter);
+			listed = true;
+		} else if (!_isPoolAdapter(aggregator, token, pool)) {
+			revert PricedAnotherWay(token, aggregator);
+		}
+		(, int256 answer,,,) = AggregatorV3Interface(aggregator).latestRoundData();
+		_band(d, token, answer);
+		price = SafeCast.toUint256(answer);
+	}
+
 	/// @notice A FrostyFi CLM vault share on the release's vault feed. Its two tokens must be feed-priced already.
 	function clmVault(Release.Deployed memory d, address vault) internal returns (bool listed) {
 		if (d.valueInterpreter.isSupportedAsset(vault)) return false;
@@ -121,6 +178,39 @@ library NewListings {
 		} catch {
 			return false;
 		}
+	}
+
+	/// @dev The registrar's own checks on a concentrated pool: one of its factories made it, and the other side is an
+	///      approved quote token.
+	function _checkPool(Release.Deployed memory d, address token, address pool) private view {
+		address factory = IConcentratedPool(pool).factory();
+		if (
+			factory != d.registrar.aeroFactory() && factory != d.registrar.slipstreamFactory1()
+				&& factory != d.registrar.slipstreamFactory2() && factory != d.registrar.slipstreamFactory3()
+		) revert UnknownVenue(factory);
+		address token0 = IConcentratedPool(pool).token0();
+		address token1 = IConcentratedPool(pool).token1();
+		if (ISlipstreamPoolFactory(factory).getPool(token0, token1, ISlipstreamPool(pool).tickSpacing()) != pool) {
+			revert NotCanonicalPool(pool);
+		}
+		address quote = token == token0 ? token1 : token0;
+		if (!d.registrar.isQuote(quote)) revert QuoteNotAllowed(quote);
+	}
+
+	function _isPoolAdapter(address aggregator, address token, address pool) private view returns (bool) {
+		try B20PoolPriceAdapter(aggregator).pool() returns (address adapterPool) {
+			return adapterPool == pool && B20PoolPriceAdapter(aggregator).token() == token;
+		} catch {
+			return false;
+		}
+	}
+
+	/// @dev slot0's observation index, cardinality and reserved cardinality (v3 and Slipstream agree on these four words).
+	function _ring(address pool) private view returns (uint16 index, uint16 cardinality, uint16 next) {
+		(bool ok, bytes memory data) = pool.staticcall(abi.encodeWithSignature('slot0()'));
+		if (!ok || data.length < 160) revert PoolReadFailed(pool);
+		(,, index, cardinality, next) = abi.decode(data, (uint160, int24, uint16, uint16, uint16));
+		if (cardinality == 0) revert PoolReadFailed(pool);
 	}
 
 	function _execute(Release.Deployed memory d, bytes memory call) private {

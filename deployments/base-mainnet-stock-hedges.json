@@ -182,6 +182,48 @@
       "token": "0xB200000000000000000000f1a0F91e34892E4718",
       "symbol": "LLYc",
       "decimals": 8
+    },
+    {
+      "pairIndex": 113,
+      "perp": "CRWV",
+      "token": "0xB200000000000000000000F111184A74720787E6",
+      "symbol": "CRWVc",
+      "decimals": 8
+    },
+    {
+      "pairIndex": 130,
+      "perp": "WDC",
+      "token": "0xb2000000000000000000008fde21a1F5c69FeC0b",
+      "symbol": "WDCc",
+      "decimals": 8
+    },
+    {
+      "pairIndex": 131,
+      "perp": "NOW",
+      "token": "0xB20000000000000000000082Cd2C7801305808Df",
+      "symbol": "NOWc",
+      "decimals": 8
+    },
+    {
+      "pairIndex": 149,
+      "perp": "ADBE",
+      "token": "0xB20000000000000000000034533Ed3961f222Cd4",
+      "symbol": "ADBEc",
+      "decimals": 8
+    },
+    {
+      "pairIndex": 164,
+      "perp": "PDD",
+      "token": "0xB200000000000000000000c8A7223510467D8563",
+      "symbol": "PDDc",
+      "decimals": 8
+    },
+    {
+      "pairIndex": 179,
+      "perp": "UBER",
+      "token": "0xb200000000000000000000cAE20cb1446462e24c",
+      "symbol": "UBERc",
+      "decimals": 8
     }
   ]
 }
