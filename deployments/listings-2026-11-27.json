@@ -1,0 +1,27 @@
+{
+	"chainlinkStocks": [],
+	"verantaStocks": [],
+	"perpMarkets": [
+		{ "base": "AMAT", "pair": 202 },
+		{ "base": "ASML", "pair": 203 },
+		{ "base": "CRWD", "pair": 204 },
+		{ "base": "QCOM", "pair": 205 },
+		{ "base": "COST", "pair": 206 },
+		{ "base": "PEP", "pair": 207 },
+		{ "base": "SBUX", "pair": 208 },
+		{ "base": "AEP", "pair": 209 },
+		{ "base": "CMCSA", "pair": 210 },
+		{ "base": "MAR", "pair": 211 },
+		{ "base": "BKR", "pair": 212 },
+		{ "base": "HONA", "pair": 213 },
+		{ "base": "CSX", "pair": 214 },
+		{ "base": "MDLZ", "pair": 215 },
+		{ "base": "MNST", "pair": 216 },
+		{ "base": "ROST", "pair": 217 },
+		{ "base": "ORLY", "pair": 218 },
+		{ "base": "XEL", "pair": 219 },
+		{ "base": "FANG", "pair": 220 },
+		{ "base": "CTAS", "pair": 221 }
+	],
+	"poolPriced": []
+}
