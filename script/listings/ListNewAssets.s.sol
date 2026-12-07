@@ -11,8 +11,9 @@ import {NewListings} from './NewListings.sol';
 ///         (listings-<date>.json): Coinbase stocks on a Chainlink feed, Coinbase stocks on Veranta's price, Veranta perp
 ///         markets, pool-priced tokens, and Coinbase stocks on their own pool's price with no liquidity rule
 ///         (`.b20PoolStocks`: grow each pool's history first with `.ops-scratch/list-new-assets.sh history`; a stock whose
-///         pool isn't ready waits, and the rest of the list goes through). `vaults()` then lists every CLM vault of deployments/base-mainnet-clm-v2.json the
-///         VI doesn't price yet (copy funds-yield's file over it first). Both skip what is already listed, so either can
+///         pool isn't ready waits, and the rest of the list goes through). `vaults()` then lists every CLM vault of deployments/base-mainnet-clm-v2.json, and of
+///         base-mainnet-clm-partner.json (Kaly's) when it is there, that the VI doesn't price yet (copy funds-yield's files
+///         over them first). Both skip what is already listed, so either can
 ///         be run again.
 ///         Coinbase stock tokens are a Base precompile Foundry can't run: the local run puts a stand-in at each
 ///         (B20LocalStandIn) and the recorded calls run against the real tokens, so the broadcast skips forge's on-chain
@@ -24,6 +25,8 @@ import {NewListings} from './NewListings.sol';
 ///         Vaults: the same two commands with --sig 'vaults()'
 contract ListNewAssets is ReleaseSteps {
 	string public constant CLM_VAULTS_PATH = 'deployments/base-mainnet-clm-v2.json';
+	/// @dev Kaly's vaults (funds-yield ClmPoolDeployerPartner, 2026-12-07): listed the same way, when the file is there.
+	string public constant KALY_CLM_VAULTS_PATH = 'deployments/base-mainnet-clm-partner.json';
 
 	function run() external {
 		require(block.chainid == 8453, 'Base mainnet only');
@@ -115,11 +118,20 @@ contract ListNewAssets is ReleaseSteps {
 
 	/// @dev Every vault of the CLM record, which keys them by symbol.
 	function _clmVaults() internal view returns (address[] memory all) {
-		string memory record = vm.readFile(CLM_VAULTS_PATH);
+		address[] memory frosty = _bookVaults(CLM_VAULTS_PATH);
+		address[] memory kaly = vm.exists(KALY_CLM_VAULTS_PATH) ? _bookVaults(KALY_CLM_VAULTS_PATH) : new address[](0);
+		all = new address[](frosty.length + kaly.length);
+		for (uint256 i; i < frosty.length; ++i) all[i] = frosty[i];
+		for (uint256 i; i < kaly.length; ++i) all[frosty.length + i] = kaly[i];
+	}
+
+	/// @dev A funds-yield book's vaults (`vaults` keyed by symbol).
+	function _bookVaults(string memory path) internal view returns (address[] memory vaults) {
+		string memory record = vm.readFile(path);
 		string[] memory symbols = vm.parseJsonKeys(record, '.vaults');
-		all = new address[](symbols.length);
+		vaults = new address[](symbols.length);
 		for (uint256 i; i < symbols.length; ++i) {
-			all[i] = vm.parseJsonAddress(record, string.concat('.vaults["', symbols[i], '"].vault'));
+			vaults[i] = vm.parseJsonAddress(record, string.concat('.vaults["', symbols[i], '"].vault'));
 		}
 	}
 

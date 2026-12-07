@@ -1,0 +1,184 @@
+{
+  "partnerFeeBps": 2000,
+  "poolDeployer": "0x2807b662aCFb50bDedE4f630E10BCfA1e1Bac3E4",
+  "strategyFactory": "0x99c49323e589136BD4F9937b6ae226fD25A267aa",
+  "strategyImplementation": "0x6148E3127D3394aB3D19080Ef85D79F93788FC7A",
+  "strategyName": "FrostyClmStrategy-partner-v1",
+  "vaultFactory": "0x13a4FD7dD96D01BA22bddF8e3D8B56b81c073C74",
+  "vaults": {
+    "USDC-AAPLc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6",
+      "strategy": "0x95A63ED7cBd99126D8cEe9bfd446Ed9A08ad6f37",
+      "vault": "0xb543E2c0C9c0Eac2E4ce62c7FE848E1B7fB143d9"
+    },
+    "USDC-AMDc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x138Cb591C4A7D854D796E1906af8228d84CB7642",
+      "strategy": "0x2e38d2503eF9D3dE6d797C6b3d08fe4b5A4A6b97",
+      "vault": "0x12eC89d5FbADA557BCC31D74dCd71394e3aC03c1"
+    },
+    "USDC-AMZNc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6",
+      "strategy": "0xcf3eAb2a360eBFe9fD9b98D6d5b7713dC697a5f2",
+      "vault": "0x125d32c34574fc867A1117be45dF3524a8B08DED"
+    },
+    "USDC-ANTc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x599C4225FE90214795a0be228D20d7680f8CED15",
+      "strategy": "0xcB162BD8095f2b41D77A77b442E42BD70a83C404",
+      "vault": "0x9Ea1b4E7946Ec8027Be45Ee74CB59E4b2D080A4e"
+    },
+    "USDC-AVGOc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x086A1447D0851F0aeA9D09D6c547fEC8E97be413",
+      "strategy": "0x7417D7F0e0466B775e26dA6696c2b2f20B7bd4F1",
+      "vault": "0xf45693cc76f4ae07FE32B4C3B6dDE723448A12ea"
+    },
+    "USDC-BEc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xDe2BfE5409aD9e825cdB3562A06EDaFb9d753DFc",
+      "strategy": "0x31FE12836a7F009fe29321346eAF39c5e7543e58",
+      "vault": "0x2515FE8dADe3236e263e47c20c2D958f41e7b141"
+    },
+    "USDC-CRCLc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x294666AD6a415E8C33Af801225c04079BB4f1133",
+      "strategy": "0x53174cD7E68D04a8fCe52E5a16eC18B6e82231A3",
+      "vault": "0xc40B3035380D7Aa5Bb5d396b5Ec03003e440157F"
+    },
+    "USDC-GOOGLc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3",
+      "strategy": "0x265971Fcbf29733250c00349a1e4516331296076",
+      "vault": "0xF6F46536730174DD8Ab580f53D680148e27AE517"
+    },
+    "USDC-HOODc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x25B45fF27bd03dAfa0C0bf458762FFD0911fA9de",
+      "strategy": "0xAA313fa581B6e8dFFfEf5590aF9A76115BB34616",
+      "vault": "0xF2a404949B735fAfD367F4f850C9FA3cE224c048"
+    },
+    "USDC-INTCc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x3D384288fA79B51De882B06B617aB7989CcAd4f3",
+      "strategy": "0x383eAc55c0D25B2AbD5feD68eAF391F1c4aFf56C",
+      "vault": "0xdE16CdD7BB7b4E6b10b58e07708e4B8Fe0C91220"
+    },
+    "USDC-LLYc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x2b7ee4623ec6AfbC1e587b2668c0ED8F3ff44949",
+      "strategy": "0x10b8Da532329A9435394Cc46175289b928B693cc",
+      "vault": "0xB1Cc61AB12A2441d7Cd75E88112daAA33Ea30e22"
+    },
+    "USDC-METAc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96",
+      "strategy": "0xECB90F7743D179aB37F007E6897F44cE5AAc2fCa",
+      "vault": "0x1072bFDf5005b9D50A7e7f44bc7a0AA0f0807bD7"
+    },
+    "USDC-MRNAc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x4ae3780242F43ef63C471Fb8c2E9D30ec5fd5821",
+      "strategy": "0xD57a4Ff3519B5bd12F2BF438E46BbAb069812fA3",
+      "vault": "0x31fD558b4Aae8fBa75cAEd59E0A1481A6580fA0c"
+    },
+    "USDC-MSFTc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7",
+      "strategy": "0x9F348c607201f78c6dc88Fb2C3646c4a648464b4",
+      "vault": "0x0498BE9767EB6384b154EA9Ffacaf58CC2b7BA01"
+    },
+    "USDC-MSTRc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+      "strategy": "0x614B13e3a1061cfcB09DEe8d100829479dad0aC1",
+      "vault": "0xD317704DB6c26379D198bb5986B1D13D487B8e0C"
+    },
+    "USDC-MUc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x41e21950362B1014bC629252ecFFF8fcA5F1646C",
+      "strategy": "0x6DeFEE31Db2b971Cb4BcD8F131a219862c3567e1",
+      "vault": "0xDDB341670Ab8fa4A405CDdd17F1A4B2e56F53CB6"
+    },
+    "USDC-NFLXc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x67Ba8dBeDC6D7f93f0F5967Aa2420715f1edC756",
+      "strategy": "0xA48123b66038111f6856762B97A4D67C9d3FCEdc",
+      "vault": "0x85Be79d1dEC4E07504EfB2f6adbc2203EFD5a072"
+    },
+    "USDC-NVDAc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC",
+      "strategy": "0x827F5b5EDF68D6c80cF64a947738e491f3Bd49e3",
+      "vault": "0xa7B5bFda3bE5A459c331BB2c0A118EdE6d3884B1"
+    },
+    "USDC-PLTRc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xA0473ceD0cd1bfB857e3E04B5FA4b6aF18C5e44d",
+      "strategy": "0xf620cC867125b0c1F98679b687771448f6e7F735",
+      "vault": "0x979Ce617f0f742796c5068a71AaE9D40217aa303"
+    },
+    "USDC-SNDKc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x2836e062a3fe75943a7F4A552E2365b98E414E75",
+      "strategy": "0xb72e7F5B2Bbf48c39361b3585D85cE661BA1caB1",
+      "vault": "0xE452182e03a23D278C53d18dBDF08F8b8928F15F"
+    },
+    "USDC-SPCXc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x880dB7Dda4407D99508574E680d067D1164B3cFE",
+      "strategy": "0x0F5e2154cdAFd4172FF9210B3a2dBfdC59d7f985",
+      "vault": "0x6E9fd76776a6D05e4d31dC26f20A26B31A4D3A2b"
+    },
+    "USDC-TSLAc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920",
+      "strategy": "0xe0419c11A47E74058BD044Dda39fB2ba0C09D18A",
+      "vault": "0x425C5aF3016c499Ef9fc808A02bFCFCcb6082763"
+    },
+    "USDC-TTWOc": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x18907cAE5a9c7b45F85c5d2e1F7508C27c134f83",
+      "strategy": "0xC992677dD46c438B5cF81A7139f11eD8Ee9FB795",
+      "vault": "0xCA119CAdFaA77C4ad4C706e9031FC5968e06b1Aa"
+    },
+    "USDC-WETH": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x4A7af46bC8aBc00048c6c7920a1488DAF568366c",
+      "strategy": "0x5FEA79370A6CB3E957Bd203beCE7110B58f92b28",
+      "vault": "0x5BdE45e803Ae9d2d763E57F3Fe0E6Ac05F77bd50"
+    },
+    "USDC-cbBTC": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+      "strategy": "0x463F9E4ffFf5Cd66826f1755825d7575E983051a",
+      "vault": "0x16DC48D0e7152b7f493b32aeFE8f688b4506eb13"
+    },
+    "WETH-EURC": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x4dbdcB087992404Ea9B14fA83cc695b02797F39a",
+      "strategy": "0xF70C008cc322fDA8979853716dD5D6bdFE853a4B",
+      "vault": "0x5769e7A5B0896c0D64899c25bc30fd55f44dE3Ce"
+    },
+    "WETH-MORPHO": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x3626a7c07CF4a7EdEF2eC5d5d4B25bc8ab2C03F2",
+      "strategy": "0xB7f9ef589A55A7dD7543F7b9D090Be6Bda6fEC35",
+      "vault": "0x886866556AA66df788a938d46f7FDaCb2738b92F"
+    },
+    "WETH-USDT": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0x2DBe0E264C7C246e05c6614794899937f264cf7b",
+      "strategy": "0x6ab6100bB7e797380ec3E79Bc81C49A7468adf57",
+      "vault": "0x66c2E0169513224d4cd4eD1b3ed1Ea23641EB40F"
+    },
+    "WETH-VVV": {
+      "partnerRecipient": "0x24ac70553309B33a43C5F2bb22798DbF8D859d72",
+      "pool": "0xdeBAEbE5B2729f7D62072b2eA40472d78d2C1626",
+      "strategy": "0xE5e10f1ce94a7963E98A3C990706351B8a434C8a",
+      "vault": "0x463A727CC751D0f7D5036cF31Df2C69e11B82Ff0"
+    }
+  }
+}
