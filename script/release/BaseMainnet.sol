@@ -74,6 +74,9 @@ library BaseMainnet {
 	uint256 internal constant MANDATORY_SLIPPAGE_BPS = 500;
 	/// @dev The perp account's position type id (unchanged from genesis, so the terminal and keeper keep it).
 	uint256 internal constant VERANTA_PERP_TYPE = 6;
+	/// @dev The perp account V2's position type id (script/perp-v2, 2026-12-14). Not 7: the keeper (src/exposure.ts
+	///      LP_TYPE_IDS) and the terminal (lib/useFundBook.ts) read 3, 4 and 7 as LP positions and 2 as the limit-order book.
+	uint256 internal constant VERANTA_PERP_V2_TYPE = 8;
 	/// @dev Veranta-priced feeds (DeployVerantaStocks.s.sol): a confirmation under 2 minutes old, a last trade under 5 days.
 	uint32 internal constant VERANTA_MAX_PUSH_AGE = 120;
 	uint32 internal constant VERANTA_MAX_FEED_AGE = 432_000;
