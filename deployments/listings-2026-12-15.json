@@ -1,0 +1,11 @@
+{
+	"chainlinkStocks": [],
+	"verantaStocks": [],
+	"verantaSwitches": [
+		{ "symbol": "ORCLc", "token": "0xb200000000000000000000347AFbA223D7B6b63C", "pair": 242, "referencePrice": 10723750000 }
+	],
+	"perpMarkets": [
+		{ "base": "ORCL", "pair": 242 }
+	],
+	"poolPriced": []
+}

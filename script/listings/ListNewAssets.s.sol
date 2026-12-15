@@ -8,8 +8,9 @@ import {B20LocalStandIns} from '../release/B20LocalStandIn.sol';
 import {NewListings} from './NewListings.sol';
 
 /// @notice Lists new assets on the release (deployments/base-mainnet-release.json), from a list in deployments/
-///         (listings-<date>.json): Coinbase stocks on a Chainlink feed, Coinbase stocks on Veranta's price, Veranta perp
-///         markets, pool-priced tokens, and Coinbase stocks on their own pool's price with no liquidity rule
+///         (listings-<date>.json): Coinbase stocks on a Chainlink feed, Coinbase stocks on Veranta's price, registrar
+///         pool-priced stocks moved onto Veranta's price (`.verantaSwitches`), Veranta perp markets, pool-priced tokens,
+///         and Coinbase stocks on their own pool's price with no liquidity rule
 ///         (`.b20PoolStocks`: grow each pool's history first with `.ops-scratch/list-new-assets.sh history`; a stock whose
 ///         pool isn't ready waits, and the rest of the list goes through). `vaults()` then lists every CLM vault of deployments/base-mainnet-clm-v2.json the
 ///         VI doesn't price yet (copy funds-yield's file over it first). Both skip what is already listed, so either can
@@ -31,6 +32,7 @@ contract ListNewAssets is ReleaseSteps {
 		string memory list = vm.readFile(vm.envString('LISTINGS'));
 		B20LocalStandIns.standIn(_tokens(list, '.chainlinkStocks'));
 		B20LocalStandIns.standIn(_tokens(list, '.verantaStocks'));
+		B20LocalStandIns.standIn(_tokens(list, '.verantaSwitches'));
 		B20LocalStandIns.standIn(_tokens(list, '.poolPriced'));
 		B20LocalStandIns.standIn(_officialB20(list));
 
@@ -74,6 +76,18 @@ contract ListNewAssets is ReleaseSteps {
 				vm.parseJsonUint(list, string.concat(at, '.referencePrice'))
 			);
 			_log(symbol, 'Veranta\'s price', listed);
+		}
+		for (uint256 i; _has(list, '.verantaSwitches', i); ++i) {
+			string memory at = _at('.verantaSwitches', i);
+			string memory symbol = vm.parseJsonString(list, string.concat(at, '.symbol'));
+			bool switched = NewListings.verantaSwitch(
+				d,
+				vm.parseJsonAddress(list, string.concat(at, '.token')),
+				vm.parseJsonUint(list, string.concat(at, '.pair')),
+				symbol,
+				vm.parseJsonUint(list, string.concat(at, '.referencePrice'))
+			);
+			_log(symbol, 'Veranta\'s price (moved off its pool)', switched);
 		}
 		for (uint256 i; _has(list, '.perpMarkets', i); ++i) {
 			string memory at = _at('.perpMarkets', i);
