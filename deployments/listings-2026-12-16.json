@@ -1,0 +1,33 @@
+{
+	"chainlinkStocks": [],
+	"verantaStocks": [],
+	"verantaSwitches": [],
+	"perpMarkets": [
+		{ "base": "ABBV", "pair": 223 },
+		{ "base": "BAC", "pair": 224 },
+		{ "base": "CME", "pair": 225 },
+		{ "base": "CPRT", "pair": 226 },
+		{ "base": "EVRG", "pair": 227 },
+		{ "base": "EXC", "pair": 228 },
+		{ "base": "FAST", "pair": 229 },
+		{ "base": "HLT", "pair": 230 },
+		{ "base": "INSM", "pair": 231 },
+		{ "base": "JD", "pair": 232 },
+		{ "base": "JNJ", "pair": 233 },
+		{ "base": "KDP", "pair": 234 },
+		{ "base": "KMB", "pair": 235 },
+		{ "base": "KO", "pair": 236 },
+		{ "base": "LNT", "pair": 237 },
+		{ "base": "MA", "pair": 238 },
+		{ "base": "MRK", "pair": 239 },
+		{ "base": "NDAQ", "pair": 240 },
+		{ "base": "ON", "pair": 241 },
+		{ "base": "PG", "pair": 243 },
+		{ "base": "PTC", "pair": 244 },
+		{ "base": "TSCO", "pair": 245 },
+		{ "base": "UNH", "pair": 246 },
+		{ "base": "WFC", "pair": 247 },
+		{ "base": "XOM", "pair": 248 }
+	],
+	"poolPriced": []
+}

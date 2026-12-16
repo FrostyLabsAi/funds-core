@@ -22,6 +22,7 @@ import {Release} from '../release/Release.sol';
 /// @dev Every step skips what is already done, so a run that stopped half way can be run again. A step never
 ///      overwrites: an asset the VI already prices another way stops the run (`register` is open to anyone, so a
 ///      token can be pool-priced by someone else before its feed is listed here; the owner settles that by hand).
+///      The one exception is `verantaSwitch`, which replaces the registrar's own pool price and nothing else.
 library NewListings {
 	/// @dev A feed on a market that closes for the weekend: Chainlink's Coinbase stock feeds and Veranta's stock pairs.
 	uint32 internal constant CLOSING_MARKET_HEARTBEAT = 5 days;
@@ -85,6 +86,36 @@ library NewListings {
 			revert PricedAnotherWay(token, aggregator);
 		}
 		_band(d, token, SafeCast.toInt256(referencePrice * IB20Multiplier(token).multiplier() / 1e18));
+	}
+
+	/// @notice A Coinbase stock the registrar prices from its own pool, moved onto Veranta's price for its pair, as
+	///         verantaStock lists one (founder 2026-12-15, ORCLc: a vault on its pool). ClmVaultPriceFeed refuses a vault
+	///         on a token the registrar calls pool-priced, and the registrar calls it that only while the VI still reads
+	///         its own adapter (PoolPriceRegistrar._poolPricedAdapter), so the new feed clears it. Only the registrar's
+	///         pool adapter is replaced: any other feed stops the run. A fund then treats the stock as Veranta-priced: none
+	///         of the long-tail rules, a price stored within STOCK_PUSH_AGE, and exits wait while its market is closed.
+	/// @param referencePrice as for verantaStock, the band's centre. The old band (if any) was in the pool adapter's
+	///        18 decimals, not Veranta's 8, so the band is set to this one whatever was there.
+	function verantaSwitch(Release.Deployed memory d, address token, uint256 pairIndex, string memory symbol, uint256 referencePrice)
+		internal
+		returns (bool switched)
+	{
+		(address aggregator,,,) = d.valueInterpreter.getAssetInfo(token);
+		if (aggregator != address(0) && d.registrar.poolPricedAdapter(token) == aggregator) {
+			B20VerantaPriceAdapter adapter = new B20VerantaPriceAdapter(
+				d.verantaStore,
+				pairIndex,
+				token,
+				STOCK_PUSH_AGE,
+				CLOSING_MARKET_HEARTBEAT,
+				string.concat(symbol, ' / USD (Veranta x multiplier)')
+			);
+			_execute(d, abi.encodeCall(IValueInterpreterAdmin.addPrimitive, (token, address(adapter), STOCK_PUSH_AGE)));
+			switched = true;
+		} else if (aggregator == address(0) || !_isStockAdapter(d, aggregator, token, pairIndex)) {
+			revert PricedAnotherWay(token, aggregator);
+		}
+		_resetBand(d, token, SafeCast.toInt256(referencePrice * IB20Multiplier(token).multiplier() / 1e18));
 	}
 
 	/// @notice A Veranta perp market: a supply-less marker priced from the pair, mapped to it on the perp config.
@@ -164,6 +195,15 @@ library NewListings {
 		(int256 min, int256 max) = d.valueInterpreter.answerBounds(asset);
 		if (min != 0 || max != 0) return;
 		if (answer <= 0) revert NoPrice(asset);
+		_execute(d, abi.encodeCall(IValueInterpreterAdmin.setAnswerBounds, (asset, answer / BAND, answer * BAND)));
+	}
+
+	/// @dev The band around `answer` whatever band was there before; left alone when it already is that band, so a second
+	///      run sends nothing.
+	function _resetBand(Release.Deployed memory d, address asset, int256 answer) private {
+		if (answer <= 0) revert NoPrice(asset);
+		(int256 min, int256 max) = d.valueInterpreter.answerBounds(asset);
+		if (min == answer / BAND && max == answer * BAND) return;
 		_execute(d, abi.encodeCall(IValueInterpreterAdmin.setAnswerBounds, (asset, answer / BAND, answer * BAND)));
 	}
 

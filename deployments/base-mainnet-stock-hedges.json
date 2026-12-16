@@ -224,6 +224,13 @@
       "token": "0xb200000000000000000000cAE20cb1446462e24c",
       "symbol": "UBERc",
       "decimals": 8
+    },
+    {
+      "pairIndex": 242,
+      "perp": "ORCL",
+      "token": "0xb200000000000000000000347AFbA223D7B6b63C",
+      "symbol": "ORCLc",
+      "decimals": 8
     }
   ]
 }
