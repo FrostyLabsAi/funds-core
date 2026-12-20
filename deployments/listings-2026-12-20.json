@@ -1,0 +1,11 @@
+{
+	"chainlinkStocks": [],
+	"verantaStocks": [],
+	"perpMarkets": [],
+	"poolPriced": [],
+	"b20PoolStocks": [
+		{ "symbol": "IQQc", "token": "0xB20000000000000000000054E32549296d805CB2", "pool": "0x6A8D692Bbb4f5985cc22DCB6d2Ba0a6a50f555D9" },
+		{ "symbol": "SOXXc", "token": "0xb200000000000000000000eFd976D1442314Ec82", "pool": "0x17A2011DCDF730F1577CcC8665558041dCac42Ee" },
+		{ "symbol": "IVVc", "token": "0xb200000000000000000000EdD89A22DAA6Fc7810", "pool": "0xFFB4a6e8705b25DcB593B4AC1756B8fd3A558aa9" }
+	]
+}
