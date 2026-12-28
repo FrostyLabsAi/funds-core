@@ -22,7 +22,8 @@ import {Release} from '../release/Release.sol';
 /// @dev Every step skips what is already done, so a run that stopped half way can be run again. A step never
 ///      overwrites: an asset the VI already prices another way stops the run (`register` is open to anyone, so a
 ///      token can be pool-priced by someone else before its feed is listed here; the owner settles that by hand).
-///      The one exception is `verantaSwitch`, which replaces the registrar's own pool price and nothing else.
+///      The exceptions are `verantaSwitch`, which replaces the registrar's own pool price and nothing else, and
+///      `b20PoolSwitch`, which replaces the stock's own Veranta price and nothing else.
 library NewListings {
 	/// @dev A feed on a market that closes for the weekend: Chainlink's Coinbase stock feeds and Veranta's stock pairs.
 	uint32 internal constant CLOSING_MARKET_HEARTBEAT = 5 days;
@@ -180,6 +181,44 @@ library NewListings {
 		}
 		(, int256 answer,,,) = AggregatorV3Interface(aggregator).latestRoundData();
 		_band(d, token, answer);
+		price = SafeCast.toUint256(answer);
+	}
+
+	/// @notice A Coinbase stock on Veranta's price, moved onto its own pool's 30-minute price, as b20PoolStock lists one
+	///         (founder 2026-12-28: Veranta's feed answered 500 that day, and 16 stocks, the vaults on them and every fund
+	///         holding either could not be valued; a pool doesn't go offline, and nobody can rug an official stock). Only
+	///         the stock's own Veranta adapter for `pairIndex` is replaced: any other feed stops the run. A fund then stores
+	///         no price for it, and its exits no longer wait while its market is closed. The pool needs the same history as
+	///         b20PoolStock's: until then the stock waits, still on Veranta's price.
+	/// @return switched whether this run moves it; `price` is the adapter's answer (18 decimals), 0 while it waits.
+	function b20PoolSwitch(Release.Deployed memory d, address token, address pool, uint256 pairIndex, string memory symbol)
+		internal
+		returns (bool switched, uint256 price)
+	{
+		(address aggregator,,,) = d.valueInterpreter.getAssetInfo(token);
+		if (aggregator == address(0)) revert PricedAnotherWay(token, aggregator);
+		// asked first: the pool adapter answers token() too, and _isStockAdapter then reads a pairIndex() it doesn't have
+		if (!_isPoolAdapter(aggregator, token, pool)) {
+			if (!_isStockAdapter(d, aggregator, token, pairIndex)) revert PricedAnotherWay(token, aggregator);
+			_checkPool(d, token, pool);
+			(uint256 age, uint16 slots) = history(pool);
+			if (slots < B20_HISTORY_SLOTS || age < 30 minutes) return (false, 0);
+			B20PoolPriceAdapter adapter = new B20PoolPriceAdapter(
+				IValueInterpreter(address(d.valueInterpreter)),
+				pool,
+				token,
+				IERC20Metadata(token).decimals(),
+				string.concat(symbol, ' / USD (pool)')
+			);
+			_execute(d, abi.encodeCall(IValueInterpreterAdmin.addPrimitive, (token, address(adapter), POOL_HEARTBEAT)));
+			aggregator = address(adapter);
+			switched = true;
+		}
+		(, int256 answer,,,) = AggregatorV3Interface(aggregator).latestRoundData();
+		// Veranta's band is in 8 decimals and this answer in 18: left there, every read would revert. Told by its size, so a run
+		// that stopped between the two transactions is finished by the next one, and a band already in 18 decimals stays
+		(, int256 max) = d.valueInterpreter.answerBounds(token);
+		if (max < answer / 1e6) _resetBand(d, token, answer);
 		price = SafeCast.toUint256(answer);
 	}
 

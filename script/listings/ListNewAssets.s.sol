@@ -11,7 +11,7 @@ import {NewListings} from './NewListings.sol';
 ///         (listings-<date>.json): Coinbase stocks on a Chainlink feed, Coinbase stocks on Veranta's price, registrar
 ///         pool-priced stocks moved onto Veranta's price (`.verantaSwitches`), Veranta perp markets, pool-priced tokens,
 ///         and Coinbase stocks on their own pool's price with no liquidity rule
-///         (`.b20PoolStocks`: grow each pool's history first with `.ops-scratch/list-new-assets.sh history`; a stock whose
+///         (`.b20PoolStocks`, and `.b20PoolSwitches` for one moved there off Veranta's price: grow each pool's history first with `.ops-scratch/list-new-assets.sh history`; a stock whose
 ///         pool isn't ready waits, and the rest of the list goes through). `vaults()` then lists every CLM vault of deployments/base-mainnet-clm-v2.json the
 ///         VI doesn't price yet (copy funds-yield's file over it first). Both skip what is already listed, so either can
 ///         be run again.
@@ -34,7 +34,8 @@ contract ListNewAssets is ReleaseSteps {
 		B20LocalStandIns.standIn(_tokens(list, '.verantaStocks'));
 		B20LocalStandIns.standIn(_tokens(list, '.verantaSwitches'));
 		B20LocalStandIns.standIn(_tokens(list, '.poolPriced'));
-		B20LocalStandIns.standIn(_officialB20(list));
+		B20LocalStandIns.standIn(_officialB20(list, '.b20PoolStocks'));
+		B20LocalStandIns.standIn(_officialB20(list, '.b20PoolSwitches'));
 
 		vm.startBroadcast();
 		_list(d, list);
@@ -107,23 +108,40 @@ contract ListNewAssets is ReleaseSteps {
 			string memory symbol = vm.parseJsonString(list, string.concat(at, '.symbol'));
 			address pool = vm.parseJsonAddress(list, string.concat(at, '.pool'));
 			(bool listed, uint256 price) = NewListings.b20PoolStock(d, vm.parseJsonAddress(list, string.concat(at, '.token')), pool, symbol);
-			if (price == 0) {
-				(uint256 age, uint16 slots) = NewListings.history(pool);
-				console2.log(string.concat(symbol, ': WAITING on its pool\'s history; seconds covered, slots reserved:'), age, slots);
-				continue;
-			}
-			_log(symbol, 'its pool\'s price (no liquidity rule)', listed);
-			// 18 decimals → cents, for the eye: this is the price the answer band is centred on
-			console2.log('   pool price in USD cents', price / 1e16);
+			_logPool(symbol, 'its pool\'s price (no liquidity rule)', pool, listed, price);
+		}
+		for (uint256 i; _has(list, '.b20PoolSwitches', i); ++i) {
+			string memory at = _at('.b20PoolSwitches', i);
+			string memory symbol = vm.parseJsonString(list, string.concat(at, '.symbol'));
+			address pool = vm.parseJsonAddress(list, string.concat(at, '.pool'));
+			(bool switched, uint256 price) = NewListings.b20PoolSwitch(
+				d,
+				vm.parseJsonAddress(list, string.concat(at, '.token')),
+				pool,
+				vm.parseJsonUint(list, string.concat(at, '.pair')),
+				symbol
+			);
+			_logPool(symbol, 'its pool\'s price (moved off Veranta\'s)', pool, switched, price);
 		}
 	}
 
-	/// @dev The `.b20PoolStocks` tokens, each an official Coinbase B20 token (the 0xef precompile marker) before any
+	function _logPool(string memory symbol, string memory how, address pool, bool listed, uint256 price) private view {
+		if (price == 0) {
+			(uint256 age, uint16 slots) = NewListings.history(pool);
+			console2.log(string.concat(symbol, ': WAITING on its pool\'s history; seconds covered, slots reserved:'), age, slots);
+			return;
+		}
+		_log(symbol, how, listed);
+		// 18 decimals → cents, for the eye: this is the price the answer band is centred on
+		console2.log('   pool price in USD cents', price / 1e16);
+	}
+
+	/// @dev A pool section's tokens, each an official Coinbase B20 token (the 0xef precompile marker) before any
 	///      stand-in replaces its code: the no-rule pool price is for those alone.
-	function _officialB20(string memory list) internal view returns (address[] memory tokens) {
-		tokens = _tokens(list, '.b20PoolStocks');
+	function _officialB20(string memory list, string memory section) internal view returns (address[] memory tokens) {
+		tokens = _tokens(list, section);
 		for (uint256 i; i < tokens.length; ++i) {
-			require(B20LocalStandIns.isB20(tokens[i]), 'b20PoolStocks: not an official B20 token');
+			require(B20LocalStandIns.isB20(tokens[i]), 'not an official B20 token');
 		}
 	}
 
