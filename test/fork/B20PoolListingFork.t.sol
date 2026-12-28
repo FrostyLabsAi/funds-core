@@ -43,7 +43,7 @@ contract B20PoolListingForkTest is Test, ListNewAssets {
 		list = vm.readFile(LIST_PATH);
 		B20LocalStandIns.standIn(_tokens(list, '.verantaStocks'));
 		B20LocalStandIns.standIn(_tokens(list, '.poolPriced'));
-		B20LocalStandIns.standIn(_officialB20(list));
+		B20LocalStandIns.standIn(_officialB20(list, '.b20PoolStocks'));
 	}
 
 	/// @dev The script's listing steps as the owner sends them. External, so a test can expect its revert.
@@ -210,13 +210,13 @@ contract B20PoolListingForkTest is Test, ListNewAssets {
 		if (!forked) return;
 		// a fresh fork: setUp's stand-ins replaced the stock tokens' code
 		vm.createSelectFork(vm.envString('BASE_MAINNET_RPC'), FORK_BLOCK);
-		assertEq(_officialB20(vm.readFile(LIST_PATH)).length, STOCKS);
+		assertEq(_officialB20(vm.readFile(LIST_PATH), '.b20PoolStocks').length, STOCKS);
 		string memory bad = string.concat('{"b20PoolStocks":[{"symbol":"USDC","token":"', vm.toString(USDC), '","pool":"', vm.toString(GMEC_POOL), '"}]}');
-		vm.expectRevert(bytes('b20PoolStocks: not an official B20 token'));
+		vm.expectRevert(bytes('not an official B20 token'));
 		this.officialB20(bad);
 	}
 
 	function officialB20(string memory json) external view returns (address[] memory) {
-		return _officialB20(json);
+		return _officialB20(json, '.b20PoolStocks');
 	}
 }
